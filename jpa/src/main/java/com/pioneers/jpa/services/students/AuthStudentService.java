@@ -1,5 +1,9 @@
 package com.pioneers.jpa.services.students;
 
+import java.util.List;
+
+import jakarta.validation.constraints.Email;
+
 import com.pioneers.jpa.errors.exceptions.CredentialsException;
 import com.pioneers.jpa.errors.exceptions.LoginException;
 import com.pioneers.jpa.errors.exceptions.LogoutException;
@@ -7,9 +11,6 @@ import com.pioneers.jpa.errors.exceptions.RegisterException;
 import com.pioneers.jpa.models.dtos.requests.StudentLogin;
 import com.pioneers.jpa.models.dtos.requests.StudentRegister;
 import com.pioneers.jpa.models.dtos.responses.GenericResponse;
-import jakarta.validation.constraints.Email;
-
-import java.util.List;
 
 /**
  * The service layer for authenticated services.
@@ -48,7 +49,8 @@ public interface AuthStudentService {
      * Register multiple students into our system.
      *
      * @param studentRegisterRequests DTO that includes list of students info required for registration process.
+     * @return result of the batch registration
      * @throws RegisterException if any student already registered, or cannot hash any student password.
      */
-    GenericResponse<?> saveAll(final List<StudentRegister> studentRegisterRequests) throws RegisterException;
+    GenericResponse<?> saveAll(List<StudentRegister> studentRegisterRequests) throws RegisterException;
 }

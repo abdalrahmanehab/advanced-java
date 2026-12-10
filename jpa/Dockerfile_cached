@@ -1,0 +1,18 @@
+FROM maven:3.10.0-amazoncorretto-21-debian
+LABEL authors="abdelaziz"
+
+WORKDIR /student-app
+
+COPY config ./config
+
+COPY pom.xml .
+
+RUN mvn dependency:go-offline
+
+COPY src ./src
+
+RUN mvn package -DskipTests
+
+EXPOSE 8080
+
+CMD ["java", "-jar", "target/jpa-0.0.1-SNAPSHOT.war"]

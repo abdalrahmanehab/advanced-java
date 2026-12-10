@@ -1,5 +1,12 @@
 package com.pioneers.jpa.services.students;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
 import com.pioneers.jpa.errors.exceptions.CredentialsException;
 import com.pioneers.jpa.errors.exceptions.LoginException;
 import com.pioneers.jpa.errors.exceptions.LogoutException;
@@ -9,19 +16,15 @@ import com.pioneers.jpa.models.dtos.requests.StudentRegister;
 import com.pioneers.jpa.models.dtos.responses.GenericResponse;
 import com.pioneers.jpa.models.dtos.responses.StudentResponse;
 import com.pioneers.jpa.models.entities.Student;
-import com.pioneers.jpa.repositories.StudentRepository;
+import com.pioneers.jpa.repositories.CacheRepository;
+import com.pioneers.jpa.repositories.students.StudentRepository;
 import com.pioneers.jpa.utils.mappers.StudentMapper;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.validation.annotation.Validated;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 import static com.pioneers.jpa.utils.CredentialsHelper.hashPassword;
-import static com.pioneers.jpa.utils.mappers.StudentMapper.toStudent;
+import static com.pioneers.jpa.utils.mappers.StudentMapper.toNewStudent;
 
 /**
  * Implement all services of Authentication.
@@ -35,6 +38,7 @@ import static com.pioneers.jpa.utils.mappers.StudentMapper.toStudent;
 public class AuthStudentServiceImpl implements AuthStudentService {
 
     private final StudentRepository studentRepository;
+    private final CacheRepository cacheRepository;
 
     // TODO: Fix the found bug in the following service.
     //  The bug occurs when we signup a student who already deleted his account.
@@ -42,7 +46,8 @@ public class AuthStudentServiceImpl implements AuthStudentService {
     public void signup(final StudentRegister studentRegisterRequest) throws RegisterException {
         final String methodName = "signup";
 
-        final Optional<Student> optionalStudent = studentRepository.findByEmailAndIsArchivedIsFalse(studentRegisterRequest.email());
+        final Optional<Student> optionalStudent = studentRepository
+                .findByEmailAndIsArchivedIsFalse(studentRegisterRequest.email());
 
         if (optionalStudent.isPresent()) {
             final String logMessage =
@@ -55,7 +60,7 @@ public class AuthStudentServiceImpl implements AuthStudentService {
 
         final Student student;
         try {
-            student = toStudent(studentRegisterRequest);
+            student = toNewStudent(studentRegisterRequest);
         } catch (final CredentialsException e) {
             final String logMessage = String.format("%s, Cannot hash the [%s] user password due to: [%s]",
                     methodName, studentRegisterRequest.email(), e.getMessage());
@@ -63,7 +68,8 @@ public class AuthStudentServiceImpl implements AuthStudentService {
             throw new RegisterException(e.getMessage(), logMessage);
         }
 
-        studentRepository.save(student);
+        final Student savedStudent = studentRepository.save(student);
+        cacheRepository.saveOrUpdateStudentIntoCache(savedStudent);
 
         log.debug("{}, Successfully registered student with email [{}]", methodName, student.getEmail());
     }
@@ -88,6 +94,7 @@ public class AuthStudentServiceImpl implements AuthStudentService {
         foundStudent.login();
 
         studentRepository.update(foundStudent);
+        cacheRepository.saveOrUpdateStudentIntoCache(foundStudent);
     }
 
     @Override
@@ -98,6 +105,7 @@ public class AuthStudentServiceImpl implements AuthStudentService {
         foundStudent.logout();
 
         studentRepository.update(foundStudent);
+        cacheRepository.saveOrUpdateStudentIntoCache(foundStudent);
     }
 
     @Override

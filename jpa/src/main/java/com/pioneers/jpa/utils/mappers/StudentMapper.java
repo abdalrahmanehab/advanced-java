@@ -1,5 +1,7 @@
 package com.pioneers.jpa.utils.mappers;
 
+import java.util.Optional;
+
 import com.pioneers.jpa.errors.exceptions.CredentialsException;
 import com.pioneers.jpa.models.dtos.requests.StudentRegister;
 import com.pioneers.jpa.models.dtos.responses.AddressResponse;
@@ -7,8 +9,6 @@ import com.pioneers.jpa.models.dtos.responses.StudentResponse;
 import com.pioneers.jpa.models.entities.Address;
 import com.pioneers.jpa.models.entities.Student;
 import com.pioneers.jpa.utils.times.TimeHelper;
-
-import java.util.Optional;
 
 import static com.pioneers.jpa.utils.CredentialsHelper.hashPassword;
 import static com.pioneers.jpa.utils.NameBuilder.buildFullName;
@@ -43,8 +43,9 @@ public final class StudentMapper {
      *
      * @param studentRegister the source object need to transform from.
      * @return transformed target Student object.
+     * @throws CredentialsException if the password cannot be hashed
      */
-    public static Student toStudent(final StudentRegister studentRegister) throws CredentialsException {
+    public static Student toNewStudent(final StudentRegister studentRegister) throws CredentialsException {
         final String fullName = buildFullName(studentRegister.firstName(), studentRegister.secondName());
         final String hashedPassword = hashPassword(studentRegister.password());
         final Address address = toAddress(studentRegister.addressRequest());
@@ -56,6 +57,8 @@ public final class StudentMapper {
                 .password(hashedPassword)
                 .createdAt(TimeHelper.currentTimestamp())
                 .isArchived(false)
+                .score(0.0F)
+                .finalScore(0.0F)
                 .address(address)
                 .build();
     }

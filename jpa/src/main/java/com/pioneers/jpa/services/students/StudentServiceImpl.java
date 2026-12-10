@@ -1,34 +1,49 @@
 package com.pioneers.jpa.services.students;
 
-import com.pioneers.jpa.errors.exceptions.StudentException;
-import com.pioneers.jpa.models.dtos.requests.StudentUpdate;
-import com.pioneers.jpa.models.dtos.responses.StudentResponse;
-import com.pioneers.jpa.models.entities.Student;
-import com.pioneers.jpa.repositories.StudentRepository;
-import com.pioneers.jpa.utils.mappers.StudentMapper;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.stereotype.Service;
+
+import com.pioneers.jpa.errors.exceptions.StudentException;
+import com.pioneers.jpa.models.dtos.requests.StudentUpdate;
+import com.pioneers.jpa.models.dtos.responses.StudentResponse;
+import com.pioneers.jpa.models.entities.Student;
+import com.pioneers.jpa.repositories.CacheRepository;
+import com.pioneers.jpa.repositories.students.StudentRepository;
+import com.pioneers.jpa.utils.mappers.StudentMapper;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import static com.pioneers.jpa.utils.CredentialsHelper.hashPassword;
 import static com.pioneers.jpa.utils.NameBuilder.buildFullName;
 
+/**
+ * Implement all services of students lifecycle operations.
+ *
+ * @author abdelaziz
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class StudentServiceImpl implements StudentService {
 
     private final StudentRepository studentRepository;
+    private final CacheRepository cacheRepository;
 
     @Override
     public List<StudentResponse> findAllSortedByAge() throws StudentException {
         final String methodName = "findAllSortedByAge";
-        final List<Student> sortedStudentsByAge = studentRepository.findAllByIsArchivedIsFalseOrderByAgeAsc();
+        final List<Student> sortedStudentsByAge = cacheRepository.getStudentsMap()
+                .values()
+                .stream()
+                .filter(student -> Boolean.FALSE.equals(student.getIsArchived()))
+                .sorted(Comparator.comparingInt(Student::getAge))
+                .toList();
 
         log.debug("{}, Successfully fetched all students sorted by age", methodName);
 
@@ -49,7 +64,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public StudentResponse findById(final UUID id) throws StudentException {
-        final Optional<Student> optionalFoundStudent = studentRepository.findById(id);
+        final Optional<Student> optionalFoundStudent = Optional.ofNullable(cacheRepository.getStudentsMap().get(id));
 
         if (optionalFoundStudent.isEmpty()) {
             throw new StudentException("Student doesn't exist in the DB");
@@ -60,7 +75,10 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public StudentResponse findFirstRegisteredStudent() throws StudentException {
-        final Optional<Student> optionalFoundStudent = studentRepository.findFirstByOrderByCreatedAtAsc();
+        final Optional<Student> optionalFoundStudent = cacheRepository.getStudentsMap()
+                .values()
+                .stream()
+                .min(StudentServiceImpl::compareStudentsByCreatedAt);
 
         if (optionalFoundStudent.isEmpty()) {
             throw new StudentException("Student doesn't exist in the DB");
@@ -69,9 +87,23 @@ public class StudentServiceImpl implements StudentService {
         return StudentMapper.toStudentResponse(optionalFoundStudent.get());
     }
 
+    private static int compareStudentsByCreatedAt(final Student source, final Student target) {
+        if (source.getCreatedAt().after(target.getCreatedAt())) {
+            return 1;
+        } else if (source.getCreatedAt().before(target.getCreatedAt())) {
+            return -1;
+        } else {
+            return 0;
+        }
+    }
+
     @Override
     public Collection<StudentResponse> findAllSucceeded() throws StudentException {
-        final Collection<Student> succeededStudents = studentRepository.findAllSucceeded();
+        final Collection<Student> succeededStudents = cacheRepository.getStudentsMap()
+                .values()
+                .stream()
+                .filter(Student::isPassedExam)
+                .toList();
 
         if (succeededStudents.isEmpty()) {
             throw new StudentException("No success students found in the DB");
@@ -84,7 +116,11 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public List<StudentResponse> findAllByFullName(final String fullName) throws StudentException {
-        final List<Student> succeededStudents = studentRepository.findAllByFullNameAndAgeGreaterThan(fullName, 23);
+        final List<Student> succeededStudents = cacheRepository.getStudentsMap()
+                .values()
+                .stream()
+                .filter(student -> student.getFullName().equals(fullName))
+                .toList();
 
         if (succeededStudents.isEmpty()) {
             throw new StudentException("No success students found in the DB");
@@ -98,56 +134,51 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public void update(final UUID id, final StudentUpdate studentUpdateRequest) throws StudentException {
 
-        final Optional<Student> optionalFoundStudent = studentRepository.findById(id);
+        final Optional<Student> optionalFoundStudent = Optional.ofNullable(cacheRepository.getStudentsMap().get(id));
 
         if (optionalFoundStudent.isEmpty()) {
             throw new StudentException("Student doesn't exist in the DB");
         }
 
-        final String updatedFullName = buildFullName(studentUpdateRequest.firstName(), studentUpdateRequest.secondName());
+        final String updatedFullName = buildFullName(
+                studentUpdateRequest.firstName(), studentUpdateRequest.secondName());
         final String updatedHashedPassword = hashPassword(studentUpdateRequest.password());
 
         final Student foundStudent = optionalFoundStudent.get();
-        final Student updatedStudent = Student.builder()
-                .id(foundStudent.getId())
-                .fullName(updatedFullName)
-                .age(foundStudent.getAge())
-                .email(foundStudent.getEmail())
-                .password(updatedHashedPassword)
-                .isLoggedIn(foundStudent.isLoggedIn())
-                .score(studentUpdateRequest.score())
-                .finalScore(studentUpdateRequest.finalScore())
-                .createdAt(foundStudent.getCreatedAt())
-                .isArchived(foundStudent.getIsArchived())
-                .build();
 
-        studentRepository.update(updatedStudent);
+        foundStudent.setFullName(updatedFullName);
+        foundStudent.setPassword(updatedHashedPassword);
+        foundStudent.setAge(studentUpdateRequest.age());
+        foundStudent.setScore(studentUpdateRequest.score());
+        foundStudent.setFinalScore(studentUpdateRequest.finalScore());
+
+        studentRepository.update(foundStudent);
     }
 
     @Override
     public void deleteById(final UUID id) throws StudentException {
-        final Optional<Student> optionalFoundStudent = studentRepository.findById(id);
+        final Optional<Student> optionalFoundStudent = Optional.ofNullable(cacheRepository.getStudentsMap().get(id));
 
         if (optionalFoundStudent.isEmpty()) {
             throw new StudentException("No success students found in the DB");
         }
 
-        /*final Student foundStudent = optionalFoundStudent.get();
+        final Student foundStudent = optionalFoundStudent.get();
         foundStudent.setLoggedIn(false);
         foundStudent.setIsArchived(true);
 
-        studentRepository.update(foundStudent);*/
-        studentRepository.deleteById(id);
+        studentRepository.update(foundStudent);
     }
 
     @Override
     public void deleteAll() {
-        /*final List<Student> deletedStudents = studentRepository.findAllSortedByAge()
-                .stream()
-                .peek(student -> student.setIsArchived(true))
-                .toList();
+        cacheRepository.getStudentsMap()
+                .values()
+                .forEach(student -> {
+                    student.setLoggedIn(false);
+                    student.setIsArchived(true);
+                });
 
-        studentRepository.updateAll(deletedStudents);*/
         studentRepository.deleteAll();
     }
 }

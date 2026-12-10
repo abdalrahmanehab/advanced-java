@@ -5,6 +5,18 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Address details submitted with a student registration.
+ *
+ * @author abdelaziz
+ * @param country         country name
+ * @param governance      governorate or region
+ * @param city            city name
+ * @param street          street name
+ * @param buildingNumber  building number
+ * @param floor           floor number
+ * @param apartmentNumber apartment number
+ */
 public record AddressRequest(
         @NotBlank(message = "Country must not be blank")
         @Size(min = 2, max = 30, message = "Country length between 2 and 30")

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Course feedback</title>
+    <link rel="stylesheet" href="feedback.css">
+</head>
+<body>
+<main>
+    <h1>Course feedback</h1>
+    <form action="create" method="post" enctype="application/x-www-form-urlencoded" accept-charset="UTF-8">
+        <label for="title">Title</label>
+        <input id="title" name="title" type="text" required>
+
+        <label for="text">Feedback</label>
+        <textarea id="text" name="text" rows="6"></textarea>
+
+        <button type="submit">Save feedback</button>
+    </form>
+</main>
+</body>
+</html>

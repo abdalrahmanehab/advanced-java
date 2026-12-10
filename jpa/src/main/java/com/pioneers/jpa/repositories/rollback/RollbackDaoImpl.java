@@ -1,5 +1,11 @@
 package com.pioneers.jpa.repositories.rollback;
 
+import java.sql.SQLException;
+
+import javax.sql.DataSource;
+
+import org.springframework.stereotype.Repository;
+
 import liquibase.Contexts;
 import liquibase.Liquibase;
 import liquibase.database.Database;
@@ -8,11 +14,14 @@ import liquibase.database.jvm.JdbcConnection;
 import liquibase.exception.LiquibaseException;
 import liquibase.resource.ClassLoaderResourceAccessor;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
 
-import javax.sql.DataSource;
-import java.sql.SQLException;
-
+/**
+ * Implements database rollback operations using Liquibase and the configured data source.
+ *
+ * @author abdelaziz
+ * @see RollbackDao
+ * @see Liquibase
+ */
 @Repository
 @RequiredArgsConstructor
 public class RollbackDaoImpl implements RollbackDao {

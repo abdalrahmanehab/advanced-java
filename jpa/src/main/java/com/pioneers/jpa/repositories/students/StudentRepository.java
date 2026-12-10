@@ -1,7 +1,12 @@
-package com.pioneers.jpa.repositories;
+package com.pioneers.jpa.repositories.students;
 
-import com.pioneers.jpa.models.entities.Student;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
 import org.jspecify.annotations.NonNull;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -9,17 +14,13 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import com.pioneers.jpa.models.entities.Student;
 
 /**
  * Contract to interact with the DB throw CRUD operations.
  *
  * @author abdelaziz
- * @see com.pioneers.jpa.repositories.StudentRepositoryImpl
+ * @see StudentRepositoryImpl
  */
 @Repository
 public interface StudentRepository extends JpaRepository<Student, UUID> {
@@ -77,6 +78,14 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
     List<Student> findAllByFullNameAndAgeGreaterThan(String fullName, int ageIsGreaterThan);
 
     /**
+     * Finds all active students with their addresses loaded.
+     *
+     * @return active students and their addresses
+     */
+    @EntityGraph(attributePaths = "address")
+    List<Student> findAllByIsArchivedIsFalse();
+
+    /**
      * Find all non-archived students sorted by their ages in ascending order.
      *
      * @return all non-archived students.
@@ -89,6 +98,7 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
      * @param email provided unique email.
      * @return found optional student, Optional.empty() if not found.
      */
+    @EntityGraph(attributePaths = "address")
     Optional<Student> findByEmailAndIsArchivedIsFalse(String email);
 
     /**

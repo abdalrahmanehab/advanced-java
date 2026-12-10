@@ -1,0 +1,50 @@
+services:
+  jpa:
+    container_name: backend-container
+    build: .
+    image: student-app:0.1
+    restart: always
+    ports:
+      - "${APP_PORT1}:8080"
+      - "${APP_PORT2}:8080"
+    networks:
+      - app-network
+    volumes:
+      - feedback:/student-app/jpa/feedback
+      - .:/student-app:ro
+    tmpfs:
+      - /student-app/jpa/temp
+    environment:
+      SPRING_WEB_RESOURCES_STATIC_LOCATIONS: file:/student-app/src/main/resources/public/,classpath:/public/
+      SPRING_WEB_RESOURCES_CACHE_PERIOD: 0
+      DB_URL: jdbc:postgresql://postgres-container:5432/${POSTGRES_DB}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      postgres-container:
+        condition: service_healthy
+
+  postgres-container:
+    container_name: postgres-container
+    image: postgres:16.14
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${DB_PORT1}:5432"
+      - "${DB_PORT2}:5432"
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+networks:
+  app-network:
+
+volumes:
+  feedback:

@@ -1,4 +1,5 @@
-package com.pioneers.jpa.repositories;
+package com.pioneers.jpa.repositories.students;
+
 //
 //import com.pioneers.jpa.errors.exceptions.StudentException;
 //import com.pioneers.jpa.models.entities.Student;
@@ -16,6 +17,8 @@ package com.pioneers.jpa.repositories;
 //@Slf4j
 //@Repository
 //@RequiredArgsConstructor
+
+/** Archived example of a manual student repository implementation. */
 public class StudentRepositoryImpl /*implements StudentRepository*/ {
 //
 //    private final EntityManager entityManager;
@@ -25,13 +28,17 @@ public class StudentRepositoryImpl /*implements StudentRepository*/ {
 //    public void save(final Student student) {
 //        final String methodName = "save";
 //
-//        /*final String nativeSql = "INSERT INTO students (id, fullName, age, email, password, isLoggedIn, score, finalScore, createdAt) VALUES ('"
-//                +  student.getId() + "', '" + student.getFullName() +  "', '" + student.getAge() + "', '" + student.getEmail() + "', '";*/
+//        /*final String nativeSql = "INSERT INTO students "
+//                + "(id, fullName, age, email, password, isLoggedIn, score, finalScore, createdAt) VALUES ('"
+//                + student.getId() + "', '" + student.getFullName() + "', '"
+//                + student.getAge() + "', '" + student.getEmail() + "', '";*/
 //        /*final String hql = """
 //                INSERT INTO Student (id, fullName, age, email, password, isLoggedIn, score, finalScore, createdAt)
 //                VALUES (:id, :fullName, :age, :email, :password, :isLoggedIn, :score, :finalScore, :createdAt)
 //                """;*/
-////        final String sql = "INSERT INTO Student s (id, fullName, age, email, password, isLoggedIn, score, finalScore, createdAt) VALUES (:id, :fullName, :age, :email, :password, :isLoggedIn, :score, :finalScore, :createdAt)";
+////        final String sql = "INSERT INTO Student s "
+////                + "(id, fullName, age, email, password, isLoggedIn, score, finalScore, createdAt) "
+////                + "VALUES (:id, :fullName, :age, :email, :password, :isLoggedIn, :score, :finalScore, :createdAt)";
 //
 //        entityManager.persist(student);
 ////        final Query query = entityManager.createQuery(hql);
@@ -144,7 +151,8 @@ public class StudentRepositoryImpl /*implements StudentRepository*/ {
 //    @Override
 //    public Collection<Student> findAllSortedByAge() {
 //        return entityManager
-//                .createQuery("SELECT s FROM Student s LEFT JOIN FETCH s.address WHERE s.isArchived = FALSE ORDER BY s.age ASC", Student.class)
+//                .createQuery("SELECT s FROM Student s LEFT JOIN FETCH s.address "
+//                        + "WHERE s.isArchived = FALSE ORDER BY s.age ASC", Student.class)
 //                .getResultList();
 //    }
 
@@ -172,7 +180,8 @@ public class StudentRepositoryImpl /*implements StudentRepository*/ {
 //    @Override
 //    public Collection<Student> findAllSucceeded() {
 //        return entityManager.createQuery(
-//                        "SELECT s FROM Student s WHERE s.score > s.finalScore * 0.5 AND s.isArchived = FALSE", Student.class)
+//                        "SELECT s FROM Student s WHERE s.score > s.finalScore * 0.5 "
+//                                + "AND s.isArchived = FALSE", Student.class)
 //                .getResultList();
 //    }
 }

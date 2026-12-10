@@ -1,0 +1,10 @@
+FROM openjdk:21-ea-jdk-slim-bullseye
+LABEL authors="abdelaziz"
+
+WORKDIR /student-app
+
+COPY target/jpa-0.0.1-SNAPSHOT.war .
+
+EXPOSE 8080
+
+CMD ["java", "-jar", "jpa-0.0.1-SNAPSHOT.war"]

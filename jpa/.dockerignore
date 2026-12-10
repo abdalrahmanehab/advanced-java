@@ -1,0 +1,8 @@
+.mvn
+mvnw.cmd
+mvnw
+target
+.gitignore
+
+docker-compose.yaml
+Dockerfile

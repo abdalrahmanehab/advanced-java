@@ -1,8 +1,26 @@
 package com.pioneers.jpa.models.dtos.requests;
 
-import com.pioneers.jpa.utils.validators.custominterface.Age;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
+import com.pioneers.jpa.utils.validators.custominterface.Age;
+
+/**
+ * Details supplied to update a student.
+ *
+ * @author abdelaziz
+ * @param firstName  first name
+ * @param secondName second name
+ * @param age        student age
+ * @param email      student email
+ * @param password   student password
+ * @param score      exam score
+ * @param finalScore maximum exam score
+ */
 public record StudentUpdate(
         @NotBlank(message = "{validation.first-name.blank}")
         @Size(min = 2, max = 15, message = "{validation.first-name.error.message}")

@@ -1,12 +1,33 @@
 package com.pioneers.jpa.models.entities;
 
-import com.pioneers.jpa.errors.exceptions.LogoutException;
-import jakarta.persistence.*;
-import lombok.*;
-
 import java.sql.Timestamp;
 import java.util.UUID;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+import com.pioneers.jpa.errors.exceptions.LogoutException;
+
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * Persisted student account and exam information.
+ *
+ * @author abdelaziz
+ * @see com.pioneers.jpa.models.dtos.responses.StudentResponse
+ */
 @Data
 @Entity
 @Builder
@@ -14,6 +35,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @Table(name = "students")
 public class Student {
+    private static final float PASSING_SCORE_RATIO = 0.5F;
+
     @Id
     @Column(length = 36, updatable = false)
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -50,10 +73,27 @@ public class Student {
     @JoinColumn(name = "address_id")
     private Address address;
 
+    /**
+     * Checks whether the score exceeds half the final score.
+     *
+     * @return true when the score ratio exceeds 0.5
+     */
+    public boolean isPassedExam() {
+        return (score / finalScore) > PASSING_SCORE_RATIO;
+    }
+
+    /**
+     * Marks the student as logged in.
+     */
     public void login() {
         isLoggedIn = true;
     }
 
+    /**
+     * Marks the student as logged out.
+     *
+     * @throws LogoutException if already logged out
+     */
     public void logout() {
         if (!isLoggedIn) {
             throw new LogoutException("Student not logged in");

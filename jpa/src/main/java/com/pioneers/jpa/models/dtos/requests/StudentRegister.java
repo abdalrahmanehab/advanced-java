@@ -1,11 +1,23 @@
 package com.pioneers.jpa.models.dtos.requests;
 
-import com.pioneers.jpa.utils.validators.custominterface.Age;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import com.pioneers.jpa.utils.validators.custominterface.Age;
+
+/**
+ * Details supplied to register a student.
+ *
+ * @author abdelaziz
+ * @param firstName      first name
+ * @param secondName     second name
+ * @param age            student age
+ * @param email          student email
+ * @param password       student password
+ * @param addressRequest student address
+ */
 public record StudentRegister(
         @NotBlank(message = "{validation.first-name.blank}")
         @Size(min = 2, max = 15, message = "{validation.first-name.error.message}")
